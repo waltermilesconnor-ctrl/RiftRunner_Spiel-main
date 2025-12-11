@@ -1,0 +1,46 @@
+Rift Runner – Kurz-Doku
+-----------------------
+
+Dieses Dokument sammelt leicht verständliche Beschreibungen des Spiels und wird erweitert, sobald neue Funktionen hinzukommen.
+
+High-Level
+- 2D Jump’n’Run mit zwei Phasen: Human-Level (Plattformen, Coins, Gefahren) und Dragon-Level (Flug, Hindernisse, Angriffe).
+- Ziel Human: Genug Münzen (mind. 15 im Run) sammeln, Level-Ende erreichen, aktives Portal betreten. Tod durch Spikes oder Abgrund -> Todesscreen (R = Restart, M = Menü).
+- Ziel Dragon: Hindernissen ausweichen/zerstören. Angriffe: Fireballs, Shockwave (Upgrade), Laser Beam (Upgrade), Blink Dash (Upgrade).
+- Fortschritt: Coins und gekaufte Upgrades werden im PlayerProfile gespeichert.
+
+Pakete (kurz)
+- core: GameLoop, Screens, Profil, Start des Spiels.
+- graphics: Zeichnen von Welt, HUD, Menüs, Kamera.
+- input: Tastatur/Maus-Eingaben, Einmal-Tastenabfragen.
+- levels/logic: Player, LevelManager, Plattformen, Coins, Portal, Hindernisse, Fireballs, Spikes, MovingPlatforms.
+- ui: Button-Positionen für Menü/Shop/Level-Auswahl.
+- util: Config mit Konstanten (Größen, Kosten, Cooldowns, Level-Länge).
+
+Wichtige Klassen
+- GameLoop: Hauptschleife, ruft pro Frame update + render auf, verwaltet AppScreen (Menu/Shop/LevelSelect/Game) und GameState (Human/Dragon).
+- Player: Position, Geschwindigkeit, Kollisionen; Form Human/Dragon; Fähigkeiten Phase-Dodge und Ground Slam inkl. Cooldowns; setzt Start-Position beim Transform/Respawn.
+- LevelManager: Generiert Human-Level festlänglich (Plattformen, Pits, Spikes max. 2 in Reihe, Coins, bewegliche Plattformen, End-Portal mit Coin-Anforderung). Prüft Tod/Portal. Dragon-Logik: Hindernisse spawnen, Fireballs, Shockwave, Laser Beam, Blink Dash, Ammo/Reload.
+- PlayerProfile: Speichert profile.dat (Coins, Double Jump, Shockwave, Phase-Dodge, Ground Slam, Laser Beam, Blink Dash, Dragon freigeschaltet).
+- Renderer: Zeichnet Hintergründe, Plattformen/Boden, Spikes, Coins, Portal (aktiv/grau), Spieler (Human/Dragon), Effekte (Phase-Transparenz, Shockwave, Laser, Blink-Flash) und HUD (Coins, Cooldowns).
+- InputHandler: Liefert gedrückte/„consume“-Tasten für Aktionen und Klicks.
+
+Gameplay Human
+- Steuerung: A/D oder Pfeil links/rechts laufen, Space springen, E Phase-Dodge (0,5s Geisterform, 6s CD), S/Down Ground Slam in der Luft (schneller Sturz, 4s CD), R Restart im Todesscreen.
+- Physik: Getrennte Kollisionen horizontal/vertikal; MovingPlatforms bewegen den Spieler mit; Pits töten bei Fall unter Bildschirm.
+- Portal: Fix am Levelende; aktiv erst ab 15 Run-Münzen.
+
+Gameplay Dragon
+- Steuerung: Pfeile oben/unten (Flug), Space Fireball (Ammo/Reload), R Shockwave (Upgrade), F Laser Beam (Upgrade, 3s Strahl zerstört Hindernisse, 15s CD), Shift Blink Dash (Upgrade, +200px Instant, 8s CD).
+- Hindernisse spawnen rechts und bewegen sich nach links; Kollision => zurück ins Level-Menü.
+
+Shop & Upgrades
+- Shop-Buttons in Renderer/UiLayout; Käufe über GameLoop.handleShop -> PlayerProfile.unlock… (zieht Coins ab).
+- Upgrades beeinflussen Eingabelogik und Fähigkeiten (z. B. Double Jump, Shockwave, Phase-Dodge, Ground Slam, Laser, Blink).
+
+Speichern
+- PlayerProfile nutzt profile.dat (Properties). Persistent: Coins, Upgrades/Gadgets, Dragon-Unlock.
+
+Kontrollen (Standard)
+- Bewegung: A/D oder Pfeile links/rechts. Human: Space springen. Dragon: Space Fireball, Pfeile oben/unten fliegen.
+- Fähigkeiten: R Shockwave (wenn gekauft) + Restart im Todesscreen, E Phase-Dodge, S/Down Ground Slam (Luft), F Laser, Shift Blink, M zurück ins Menü (Todesscreen).
